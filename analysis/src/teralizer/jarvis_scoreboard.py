@@ -923,8 +923,8 @@ def suite_union_pvc(
     position, summed with the same per-parameter construct as
     ``get_pvc_scores``. Generalized tests always exercise the original inputs
     as their first samples (FirstValueArbitrary), so the logs already contain
-    the seed values. Rows without a generalized test yield ``None`` (a dash,
-    never zero).
+    the seed values. Rows without a generalized test yield ``None``, never
+    zero, because no suite was measured for them.
     """
     if scoreboard.empty:
         selected = scoreboard

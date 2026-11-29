@@ -833,7 +833,7 @@ Report `rq0`, `build/rq0/rq0-table2-comparison.csv`. One row per scenario from T
 | `table_row` | Scenario label from JARVIS Table 2, naming the original test class and the test method when specified. |
 | `original_cut_pvc` | Count of distinct parameter values exercised by the original unit tests, as reported by JARVIS. |
 | `jarvis_pbt_pvc` | Count of distinct parameter values sampled by the synthesized properties alone, as reported by JARVIS. The IntervalTest property stopped on its second sample. |
-| `suite_pvc` | Count of distinct values per method under test and parameter position in the union of captured original test inputs and matching IMPROVED_100_TRIES value logs. Empty if no passing generalized run with a FULL diagnostic matched the scenario. |
+| `suite_pvc` | Count of distinct values per method under test and parameter position in the union of captured original test inputs and matching IMPROVED_100_TRIES value logs. If no passing generalized run with a FULL diagnostic matched the scenario, the tests of the scenario are unchanged and the column holds the reported count from `original_cut_pvc`. |
 
 ### `tab-detections-per-mutator.csv`
 

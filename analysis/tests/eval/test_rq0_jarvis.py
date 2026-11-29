@@ -12,6 +12,7 @@ from teralizer.eval.reports.rq0_jarvis import (
     _build_budget_table,
     _census_status_ledger,
     _scenario_number,
+    _table2_display_frame,
     _table2_mut_counts,
 )
 from teralizer.jarvis_scoreboard import (
@@ -392,7 +393,7 @@ def test_suite_union_joins_captured_and_generated_values():
     # Captured {a, z} unions with generated {a, b}: the seed overlap counts once.
     assert suite.loc["CharUtilsTest::isAscii", "suite_pvc"] == 3
     assert suite.loc["CharUtilsTest::isAscii", "measured_cut_pvc"] == 2
-    # Captured values without a generalized test stay a dash, never a number.
+    # Captured values without a generalized test yield no measured suite value.
     assert suite.loc["PrecisionTest", "measured_cut_pvc"] == 1
     assert pd.isna(suite.loc["PrecisionTest", "suite_pvc"])
     # A generalized test without captured original values keeps its log values
@@ -422,6 +423,23 @@ def test_suite_union_without_capture_dataset_keeps_generated_rows():
     suite = suite_union_pvc(scoreboard, empty).set_index("table_row")
     assert suite.loc["CharUtilsTest::isAscii", "suite_pvc"] == 1
     assert pd.isna(suite.loc["PrecisionTest", "suite_pvc"])
+
+
+def test_table2_shows_original_coverage_for_ungeneralized_scenarios():
+    comparison = pd.DataFrame(
+        {
+            "table_row": ["CharUtilsTest::isAscii", "PrecisionTest"],
+            "scenario_entity": ["isAscii", "PrecisionTest"],
+            "original_cut_pvc": [6, 8],
+            "suite_pvc": [230, None],
+        }
+    )
+    shown = _table2_display_frame(comparison).set_index("table_row")
+    assert shown.loc["isAscii", "suite_pvc"] == 230
+    # No generalized test: the suite is unchanged, so the reported original
+    # coverage stands, not a dash and not a separately measured value.
+    assert shown.loc["PrecisionTest", "suite_pvc"] == 8
+    assert pd.isna(comparison.loc[1, "suite_pvc"])
 
 
 def test_csv_headers_follow_table_source_order(tmp_path):

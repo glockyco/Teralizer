@@ -188,6 +188,21 @@ def _table2_mut_counts(comparison: pd.DataFrame) -> tuple[int, int]:
     return int(comparison["probe_count"].gt(0).sum()), len(observed)
 
 
+def _table2_display_frame(comparison: pd.DataFrame) -> pd.DataFrame:
+    """Return the comparison rows as the scenario table shows them.
+
+    Generalization leaves the tests of a scenario unchanged when it creates no
+    generalized test, so the suite keeps the original coverage. The table
+    carries one set of original values, the reported one, and shows that value
+    for such a scenario. ``suite_pvc`` in ``comparison`` stays empty for these
+    rows, because the metrics count only measured suites.
+    """
+    return comparison.assign(
+        table_row=comparison["scenario_entity"],
+        suite_pvc=comparison["suite_pvc"].fillna(comparison["original_cut_pvc"]),
+    )
+
+
 def _build_breadth_table(
     ledger: pd.DataFrame, project_pvc: pd.DataFrame
 ) -> pd.DataFrame:
@@ -601,7 +616,7 @@ def build(context: ReportContext) -> RQReport:
                 )
             )
 
-    comparison_table = comparison.assign(table_row=comparison["scenario_entity"])
+    comparison_table = _table2_display_frame(comparison)
     breadth_table_data = breadth.assign(project=breadth["project_label"])
     budget_table_data = budget.assign(variant=budget["budget_entity"])
 
@@ -657,8 +672,8 @@ def build(context: ReportContext) -> RQReport:
             "JARVIS CUT and PBT PVC are the published values, with PBT PVC "
             "measuring the synthesized properties alone. For Teralizer, PVC "
             "includes the reconstructed original tests' values and the "
-            "generalized tests' values. A dash marks a scenario Teralizer "
-            "excludes from generalization."
+            "generalized tests' values. A scenario without a generalized test "
+            "keeps its original tests and shows the reported original PVC."
         ),
         provenance=capture(compare_to_jarvis),
     )
