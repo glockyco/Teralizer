@@ -19,15 +19,15 @@ Teralizer extracts its specification from a single execution. Generalized tests 
 | 3 | testMinMaxDouble | 9 | 400 | 368 |
 | 4 | toIntExact | 2,001 | 65 | 2,074 |
 | 5 | IntervalTest | 2 | 2 | 172 |
-| 6 | testConstants | 5 | 105 | — |
+| 6 | testConstants | 5 | 105 | 5 |
 | 7 | testfirstDerivativeComparison | 7 | 264 | 105 |
 | 8 | testLinear | 5 | 160 | 104 |
-| 9 | PrecisionTest | 8 | 102 | — |
-| 10 | testAbs | 5 | 506 | — |
+| 9 | PrecisionTest | 8 | 102 | 8 |
+| 10 | testAbs | 5 | 506 | 5 |
 
-_JARVIS CUT and PBT PVC are the published values, with PBT PVC measuring the synthesized properties alone. For Teralizer, PVC includes the reconstructed original tests' values and the generalized tests' values. A dash marks a scenario Teralizer excludes from generalization._
+_JARVIS CUT and PBT PVC are the published values, with PBT PVC measuring the synthesized properties alone. For Teralizer, PVC includes the reconstructed original tests' values and the generalized tests' values. A scenario without a generalized test keeps its original tests and shows the reported original PVC._
 
-source: [`compare_to_jarvis`](https://github.com/glockyco/Teralizer/blob/64ea009d9f9b630bd9301dfb2b2349a0074f23dd/analysis/src/teralizer/jarvis_scoreboard.py#L852)
+source: [`compare_to_jarvis`](https://github.com/glockyco/Teralizer/blob/e0af7620c62878b14bf517f2aa01571aeac549aa/analysis/src/teralizer/jarvis_scoreboard.py#L852)
 
 ## Applicability breadth
 
@@ -71,4 +71,4 @@ A larger sampling budget can raise PVC by exercising more distinct values. In th
 
 _The same mutant sets are covered and killed at every budget._
 
-source: [`_build_budget_table`](https://github.com/glockyco/Teralizer/blob/9b45ea90b7420726bd5157d05e14d952649336af/analysis/src/teralizer/eval/reports/rq0_jarvis.py#L266)
+source: [`_build_budget_table`](https://github.com/glockyco/Teralizer/blob/e0af7620c62878b14bf517f2aa01571aeac549aa/analysis/src/teralizer/eval/reports/rq0_jarvis.py#L281)

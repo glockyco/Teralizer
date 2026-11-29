@@ -57,7 +57,7 @@
       "target": "csv"
     },
     {
-      "digest": "1cdc3dcf663f652260740ce0690868611fdc8c04f71f094426b3b7df7fead356",
+      "digest": "30206dc150b2a4eb725f00d4dd084a5b7f64dbe32fc75456fd01014ffb037267",
       "key": "rq0-table2-comparison",
       "path": "build/rq0/rq0-table2-comparison.csv",
       "report": "rq0",
@@ -89,7 +89,7 @@
       "target": "latex"
     },
     {
-      "digest": "1a1cf4a87bc882820c779633d2f6cee32978aa79e607c094d74734df5ab2a9a5",
+      "digest": "27a2ef656f6c70de84ffd56c520f4d76e165a45f4c7cdc2ac32e20f619924590",
       "key": "rq0-table2-comparison",
       "path": "build/rq0-table2-comparison.tex",
       "report": "rq0",
@@ -97,7 +97,7 @@
       "target": "latex"
     },
     {
-      "digest": "93f184c71be2b7021a09e757ff3fdef508ba728faae82b93e0a49d594e56483d",
+      "digest": "87c8795d845e4923134763f767ba298fe75343d84e9bd8c5206e046e17003764",
       "key": "rq0",
       "path": "reports/rq0.md",
       "report": "rq0",
@@ -105,7 +105,7 @@
       "target": "md"
     },
     {
-      "digest": "fdaac98d94b4b0fe1a1da733b16502d08f12a97f3828af53d9ada460dc5198d0",
+      "digest": "8a84c6aa1bee2006e38f7177e3b6c1d859e57c5731e1ec4587346570d5564416",
       "key": "provenance",
       "path": "reports/provenance.json",
       "report": "rq0",
