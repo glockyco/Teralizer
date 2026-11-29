@@ -104,10 +104,18 @@ def test_link_members_round_trip_through_unzip(tmp_path: Path):
 
     assert archive.verify(tmp_path / "a.zip", _ROOT, members) == []
     out = tmp_path / "out"
-    subprocess.run(["unzip", "-q", str(tmp_path / "a.zip"), "-d", str(out)], check=True)
+    subprocess.run(
+        ["unzip", "-q", str(tmp_path / "a.zip"), "-d", str(out)],
+        check=True,
+        # The unzip of Git for Windows creates symbolic links only when told
+        # to. Other hosts ignore the variable.
+        env={**os.environ, "MSYS": "winsymlinks:nativestrict"},
+    )
     alias = out / _ROOT / "p/alias.txt"
     assert alias.is_symlink() and alias.read_text() == "target\n"
-    assert os.readlink(out / _ROOT / "p/docs/api") == "../build/api/"
+    # Windows returns the target with its own separator.
+    target = os.readlink(out / _ROOT / "p/docs/api")
+    assert target.replace(os.sep, "/") == "../build/api/"
 
 
 def test_a_planned_file_stored_as_link_fails_verification(tmp_path: Path):

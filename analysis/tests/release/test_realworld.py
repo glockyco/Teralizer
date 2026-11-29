@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 from teralizer.release import realworld
-from tests.capabilities import requires_symlinks
+from tests.capabilities import requires_file_modes, requires_symlinks
 
 _ORIGIN = "https://github.com/example/project.git"
 _PROJECT = "github_com_example_project"
@@ -123,6 +123,7 @@ _COLLIDING = [
 ]
 
 
+@requires_file_modes
 @requires_symlinks
 def test_export_writes_the_measured_checkout_with_modes_and_links(tmp_path: Path):
     repo, revision = _repository(tmp_path)
