@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 from teralizer.release import realworld
+from tests.capabilities import requires_symlinks
 
 _ORIGIN = "https://github.com/example/project.git"
 _PROJECT = "github_com_example_project"
@@ -100,7 +101,9 @@ class _GitCheckout:
             ).stdout
             if mode != "120000":
                 content = content.replace(b"\n", b"\r\n")
-            yield realworld.CheckoutFile(int(mode, 8), os.fsdecode(raw), blob, content)
+            yield realworld.CheckoutFile(
+                int(mode, 8), realworld.decode_path(raw), blob, content
+            )
 
 
 def _export(tmp_path: Path, revision: str, deviations: Path) -> Path:
@@ -120,6 +123,7 @@ _COLLIDING = [
 ]
 
 
+@requires_symlinks
 def test_export_writes_the_measured_checkout_with_modes_and_links(tmp_path: Path):
     repo, revision = _repository(tmp_path)
     # Pipeline output in the checkout stays out of the export.
@@ -135,6 +139,7 @@ def test_export_writes_the_measured_checkout_with_modes_and_links(tmp_path: Path
     assert (project / "pom.xml").read_bytes() == b"<project/>\r\n"
 
 
+@requires_symlinks
 def test_case_collisions_export_the_declared_measured_file(tmp_path: Path):
     repo, revision = _repository(tmp_path, _COLLIDING)
     upper = _blob(repo, b"upper\n")
@@ -163,6 +168,7 @@ def test_declared_collision_must_name_one_of_the_colliding_blobs(tmp_path: Path)
         _export(tmp_path, revision, declared)
 
 
+@requires_symlinks
 def test_directories_differing_in_case_merge_into_the_declared_spelling(
     tmp_path: Path,
 ):
@@ -180,6 +186,7 @@ def test_directories_differing_in_case_merge_into_the_declared_spelling(
     assert (project / "src/pkg/A.java").read_bytes() == b"a\r\n"
 
 
+@requires_symlinks
 def test_a_name_that_is_not_utf8_is_written_under_its_declared_reading(
     tmp_path: Path,
 ):
@@ -200,6 +207,7 @@ def test_a_name_that_is_not_utf8_needs_a_declaration(tmp_path: Path):
         _export(tmp_path, revision, _deviations(tmp_path))
 
 
+@requires_symlinks
 def test_declared_absent_paths_stay_out_of_the_export(tmp_path: Path):
     repo, revision = _repository(tmp_path)
     blob = _blob(repo, b"#!/bin/sh\n")
@@ -211,6 +219,7 @@ def test_declared_absent_paths_stay_out_of_the_export(tmp_path: Path):
     assert sorted(p.name for p in project.iterdir()) == ["alias.xml", "pom.xml"]
 
 
+@requires_symlinks
 def test_stale_declarations_fail(tmp_path: Path):
     _, revision = _repository(tmp_path)
     declared = _deviations(tmp_path, ("collision", "src/data", "0" * 40))

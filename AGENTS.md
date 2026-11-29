@@ -35,6 +35,8 @@ because the build and jpf-core bytecode model require it. Use `direnv allow`,
 
 On native Windows, install Git for Windows (including `sh`), `uv`, Python 3.13,
 and `lefthook` on PATH, then run `lefthook install` from the repository root.
+Turn on Developer Mode, because the release tests create symbolic links and skip
+without the right to do so.
 The Python hooks select the root `.python-version` through native `uv` on Windows.
 On Mac/Linux they enter the devshell through
 `/nix/var/nix/profiles/default/bin/nix`, including when an editor has no toolchain

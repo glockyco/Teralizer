@@ -56,10 +56,11 @@ def test_each_collected_source_needs_exactly_one_input():
 
 
 def test_staged_evidence_must_reproduce_recorded_identities(tmp_path: Path):
-    (tmp_path / "status.tsv").write_text("project\texit\n")
-    (tmp_path / "checkouts.tsv").write_text(
-        "project\trevision\torigin\n"
-        "github_com_a_one\t" + "a" * 40 + "\thttps://github.com/a/one\n"
+    # Bytes, because the recorded identity is the digest of the staged file.
+    (tmp_path / "status.tsv").write_bytes(b"project\texit\n")
+    (tmp_path / "checkouts.tsv").write_bytes(
+        b"project\trevision\torigin\n"
+        b"github_com_a_one\t" + b"a" * 40 + b"\thttps://github.com/a/one\n"
     )
     declared = _inventory(
         _staged_input("status", "status.tsv", "run-status"),

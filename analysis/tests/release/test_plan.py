@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 from teralizer.release import declaration, inventory, plan, realworld
+from tests.capabilities import requires_symlinks
 
 
 def _write(path: Path, content: str = "x\n") -> None:
@@ -125,6 +126,7 @@ def _real_world(tmp_path: Path, *, link: str = "pom.xml") -> plan.Sources:
     return replace(sources, real_world=exported)
 
 
+@requires_symlinks
 def test_real_world_sample_members_equal_their_full_members(tmp_path: Path):
     plans = {
         item.component: item
@@ -149,6 +151,7 @@ def test_real_world_sample_members_equal_their_full_members(tmp_path: Path):
     assert ("projects/github_com_b_two/alias.xml", "pom.xml") in sample
 
 
+@requires_symlinks
 def test_real_world_links_must_stay_inside_their_project(tmp_path: Path):
     sources = _real_world(tmp_path, link="../github_com_a_one/pom.xml")
 
@@ -156,6 +159,7 @@ def test_real_world_links_must_stay_inside_their_project(tmp_path: Path):
         plan.build(declaration.load(), inventory.load(), sources)
 
 
+@requires_symlinks
 def test_exports_must_match_the_checkout_map(tmp_path: Path):
     sources = _real_world(tmp_path)
     assert sources.real_world is not None

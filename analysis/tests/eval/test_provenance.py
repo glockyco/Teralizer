@@ -70,7 +70,8 @@ def release_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     payload = []
     for path, (content, _) in files.items():
         (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
-        (tmp_path / path).write_text(content)
+        # Bytes, because the manifest records the digest of these exact bytes.
+        (tmp_path / path).write_bytes(content.encode())
         payload.append(
             {
                 "path": f"teralizer/{path}",

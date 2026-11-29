@@ -133,11 +133,25 @@ def _git(repository: Path, *arguments: str) -> bytes:
     ).stdout
 
 
+def decode_path(raw: bytes) -> str:
+    """A path as Git records it, with bytes that are not valid UTF-8 kept as
+    surrogate escapes.
+
+    Git paths are bytes, whatever the host is. ``os.fsdecode`` keeps such bytes
+    only on POSIX hosts and raises on Windows.
+    """
+    return raw.decode("utf-8", "surrogateescape")
+
+
+def encode_path(path: str) -> bytes:
+    """The bytes of a path that ``decode_path`` decoded."""
+    return path.encode("utf-8", "surrogateescape")
+
+
 def _tree(repository: Path, revision: str) -> dict[str, TreeEntry]:
     """Every file and link that the revision records, with mode and blob.
 
-    Paths decode as the file system decodes them, so a path that is not valid
-    UTF-8 keeps its bytes as surrogate escapes.
+    A path that is not valid UTF-8 keeps its bytes as surrogate escapes.
     """
     listing = _git(repository, "ls-tree", "-r", "-z", revision)
     entries = {}
@@ -145,7 +159,7 @@ def _tree(repository: Path, revision: str) -> dict[str, TreeEntry]:
         meta, path = record.split(b"\t", 1)
         mode, _, blob = meta.decode().split(" ")
         if mode != _SUBMODULE_MODE:
-            entries[os.fsdecode(path)] = TreeEntry(mode, blob)
+            entries[decode_path(path)] = TreeEntry(mode, blob)
     return entries
 
 
@@ -167,7 +181,7 @@ def _exported(root: Path) -> set[str]:
 
 def _utf8(path: str) -> bool:
     try:
-        os.fsencode(path).decode("utf-8")
+        encode_path(path).decode("utf-8")
     except UnicodeDecodeError:
         return False
     return True
@@ -238,7 +252,7 @@ def _plan_project(
             if _utf8(path):
                 plan.placement[path] = measured_path(path)
                 continue
-            name = unicodedata.normalize("NFD", os.fsencode(path).decode("latin-1"))
+            name = unicodedata.normalize("NFD", encode_path(path).decode("latin-1"))
             matches = [
                 item
                 for item in mine
@@ -248,7 +262,7 @@ def _plan_project(
             ]
             if len(matches) != 1:
                 raise ExportError(
-                    f"{project.name}: path {os.fsencode(path)!r} is not valid UTF-8 "
+                    f"{project.name}: path {encode_path(path)!r} is not valid UTF-8 "
                     f"and {DEVIATIONS} declares no measured name for it"
                 )
             plan.used.add(matches[0])
@@ -339,7 +353,7 @@ class MeasuredCheckoutRunner:
                 raise ExportError(f"MeasuredCheckout failed on {repository}")
             (mode,) = struct.unpack(">i", _read(stream, 4))
             (length,) = struct.unpack(">i", _read(stream, 4))
-            path = os.fsdecode(_read(stream, length))
+            path = decode_path(_read(stream, length))
             blob = _read(stream, 20).hex()
             (size,) = struct.unpack(">q", _read(stream, 8))
             yield CheckoutFile(mode, path, blob, _read(stream, size))
@@ -365,7 +379,7 @@ def _write(destination: Path, relative: str, file: CheckoutFile) -> None:
     target = destination / relative
     target.parent.mkdir(parents=True, exist_ok=True)
     if file.mode == _LINK_MODE:
-        target.symlink_to(os.fsdecode(file.content))
+        target.symlink_to(decode_path(file.content))
         return
     target.write_bytes(file.content)
     target.chmod(0o755 if file.mode == _EXECUTABLE_MODE else 0o644)

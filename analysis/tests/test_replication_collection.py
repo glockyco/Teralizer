@@ -110,7 +110,9 @@ class Release:
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
-            timeout=30,
+            # Guards against a hung script. Git for Windows Bash starts
+            # processes slowly, so a collection takes about a minute there.
+            timeout=300,
             check=False,
         )
 

@@ -42,6 +42,14 @@ def _executable(path: Path, source: str) -> Path:
     return path
 
 
+def _shell_path(path: Path) -> str:
+    """The path as the importer prints it. Git for Windows Bash spells the
+    drive of ``C:/checkout`` as ``/c/checkout``."""
+    if os.name != "nt":
+        return path.as_posix()
+    return f"/{path.drive[0].lower()}{path.as_posix()[len(path.drive) :]}"
+
+
 def _fake_docker(tmp_path: Path) -> tuple[Path, Path]:
     commands = tmp_path / "commands"
     commands.mkdir()
@@ -129,7 +137,7 @@ def test_importer_verifies_then_restores_prepares_and_checks_report_access(
     report_check = _line_index(lines, "teralizer.corpora verify-corpus controlled")
     assert manifest_check < database_create < copy < prepare < report_check
     assert (
-        f"{_REPO_ROOT.as_posix()}/components/corpus-controlled/controlled_db.dump"
+        f"{_shell_path(_REPO_ROOT)}/components/corpus-controlled/controlled_db.dump"
         in lines[copy]
     )
     assert all("project=reviewer-installation" in line for line in lines)

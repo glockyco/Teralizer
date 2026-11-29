@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 from teralizer.release import archive
+from tests.capabilities import requires_symlinks
 
 _ROOT = "teralizer/components/demo"
 
@@ -92,6 +93,7 @@ def test_non_ascii_member_names_verify(tmp_path: Path):
     assert problem.startswith(f"a.zip: unexpected member {_ROOT}/p/")
 
 
+@requires_symlinks
 def test_link_members_round_trip_through_unzip(tmp_path: Path):
     entries = [
         archive.Entry(f"{_ROOT}/p/target.txt", content=b"target\n"),

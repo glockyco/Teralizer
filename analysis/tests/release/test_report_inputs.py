@@ -46,8 +46,9 @@ def _spec(*inputs: CorpusInputSpec | FileInputSpec) -> ReportSpec:
 
 def _repo(tmp_path: Path) -> Path:
     _git(tmp_path, "init", "-q")
-    (tmp_path / "facts.json").write_text("{}\n")
-    (tmp_path / "loose.json").write_text("{}\n")
+    # Bytes, because the resolver records the digest of the file as written.
+    (tmp_path / "facts.json").write_bytes(b"{}\n")
+    (tmp_path / "loose.json").write_bytes(b"{}\n")
     _git(tmp_path, "add", "facts.json")
     _git(tmp_path, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "init")
     return tmp_path
