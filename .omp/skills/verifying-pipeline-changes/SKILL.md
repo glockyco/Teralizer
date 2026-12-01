@@ -15,9 +15,9 @@ the golden to match broken output.
 
 | Situation | Do this | Cost |
 |---|---|---|
-| Iterating on one behavior | `scripts/run-verification-corpus.sh --only <fixture-name>` (resets the scratch database and runs that fixture. Inspect the database with ad hoc SQL because the full golden check expects the whole corpus) | ~45 s |
-| Change is "done" | `scripts/verify-pipeline.sh` (build + full fixture corpus + golden check), ONCE | ~15 min (16 fixtures, ~47 s each) |
-| Change touches real-world seams (surefire versions, report formats, big suites, source levels) | sentinel subset: `REPOREAPERS_SCRATCH_DB=scratch_sentinel_verify REPOREAPERS_DATA_DIR=data/sentinel-verify REPOREAPERS_CONFIG_DIR=project-configs/sentinel scripts/run-reporeapers-rerun.sh --reset-db`. Expected census sits in the config header comments. Drop the scratch DB and data dir afterwards | ~10 min |
+| Routine check for affected behavior | `scripts/run-verification-corpus.sh --only <fixture-name>`. Run only the affected fixtures and inspect the scratch database with SQL. The golden checker expects the whole corpus. | ~45 s per fixture |
+| Change affects shared pipeline behavior across fixture families or changes the corpus runner or golden checker | Ask before running `scripts/verify-pipeline.sh` once. It builds the project, runs all fixtures, and checks their goldens. | ~15 min |
+| Change affects real-world compatibility not covered by the fixtures (such as Surefire versions, report formats, large suites, or source levels) | Ask before running the sentinel subset: `REPOREAPERS_SCRATCH_DB=scratch_sentinel_verify REPOREAPERS_DATA_DIR=data/sentinel-verify REPOREAPERS_CONFIG_DIR=project-configs/sentinel scripts/run-reporeapers-rerun.sh --reset-db`. See the config headers for the expected census. Drop the scratch DB and data dir after the run. | ~10 min |
 | Corpus-level claims for the paper | Ask before running the full spike (`project-configs/fusion-spike/`) | ~1 h |
 
 Never verify against kouchat, gedcom4j, xenqtt, uaicriteria (60s-ceiling jitter) or sparkey

@@ -24,6 +24,9 @@ the data**, not what the numbers are.
 
 ## When to use
 
+Ask for approval before starting any JARVIS run, including a refresh, census, or
+rerun, as required by [AGENTS.md](../../../AGENTS.md).
+
 - Refreshing the scorecard to validate generator/pipeline changes before archiving a lane.
 - Comparing IMPROVED vs NAIVE PVC, or checking a Table-2 row for regressions.
 - Debugging a scorecard run that failed or produced no data.
@@ -47,7 +50,7 @@ against `postgres_dev` / `postgres_test` / `_replication` (read-only; never muta
    for user "postgres"`. Switch to `postgres-teralizer` (ask before stopping another
    project's container).
 
-2. **Run** (long: SPF + PIT + JaCoCo on both fixtures — minutes; run in the background).
+2. **Run after approval.** Run it in the background because SPF, PIT, and JaCoCo take minutes.
    The runner materializes fixtures, resets the scratch DB (including the template1
    collation-mismatch fallback), and sweeps stale generated tests itself:
    ```bash

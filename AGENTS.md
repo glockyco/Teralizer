@@ -51,7 +51,7 @@ Run commands from the repository root.
 | Java implementation | Focused `./gradlew test --tests '<Class>'`, then `./gradlew build` |
 | `jpf-symbc/**` | `cd jpf-symbc && ./gradlew :jpf-symbc:test` in addition to the root build |
 | Analysis code | `uv run --directory analysis pytest`, `uv run --directory analysis ruff check .`, and `uv run --directory analysis ty check .` |
-| Pipeline behavior | `scripts/run-verification-corpus.sh --only <fixture>` while iterating, then one `scripts/verify-pipeline.sh` at the end of the change wave |
+| Pipeline behavior | Run `scripts/run-verification-corpus.sh --only <fixture>` for each affected behavior. See [verifying pipeline changes](.omp/skills/verifying-pipeline-changes/SKILL.md) for when broader checks apply. |
 | Repository hygiene | `lefthook run pre-commit --all-files` |
 
 Do not bypass hooks. If `jpf-symbc` is absent, run `git submodule update --init --recursive`.

@@ -30,5 +30,5 @@ globs:
 - `./gradlew run` exits 0 even when a pipeline task fails. The authoritative success check is the
   `task` table `WHERE status = 'FAILED'` (all sub-ids null = structural breakage; otherwise
   per-assertion attrition).
-- Verify one fixture with `scripts/run-verification-corpus.sh --only <fixture>`. Run
-  `scripts/verify-pipeline.sh` once at the end of a related change wave.
+- Verify affected behavior with `scripts/run-verification-corpus.sh --only <fixture>`. Use the
+  `verifying-pipeline-changes` skill to decide whether broader checks apply.
