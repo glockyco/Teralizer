@@ -151,7 +151,7 @@ def _zenodo(declaration: Declaration) -> dict[str, object]:
             "creators": [
                 {
                     "name": creator.name,
-                    "affiliation": creator.affiliation,
+                    "affiliations": list(creator.affiliations),
                     "orcid": creator.orcid,
                 }
                 for creator in declaration.creators

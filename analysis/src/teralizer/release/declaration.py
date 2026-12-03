@@ -53,7 +53,7 @@ class Platform:
 @dataclass(frozen=True)
 class Creator:
     name: str
-    affiliation: str
+    affiliations: tuple[str, ...]
     orcid: str
 
 
@@ -165,7 +165,7 @@ def parse(document: dict[str, object]) -> Declaration:
         creators=tuple(
             Creator(
                 name=_text(entry, "name", "creator"),
-                affiliation=_text(entry, "affiliation", "creator"),
+                affiliations=_texts(entry, "affiliations", "creator"),
                 orcid=_text(entry, "orcid", "creator"),
             )
             for entry in _tables(document, "creator")
@@ -201,6 +201,8 @@ def _validate(declaration: Declaration) -> None:
     for creator in declaration.creators:
         if not _ORCID.match(creator.orcid):
             raise DeclarationError(f"creator {creator.name}: not an ORCID iD")
+        if not creator.affiliations:
+            raise DeclarationError(f"creator {creator.name}: needs an affiliation")
     if not declaration.repository.startswith("https://"):
         raise DeclarationError("repository must be an https URL")
 

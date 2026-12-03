@@ -5,7 +5,8 @@ type: software
 authors:
   - given-names: Johann
     family-names: Glock
-    affiliation: University of Klagenfurt
+    # The format allows one affiliation string per person.
+    affiliation: University of Klagenfurt; Software Competence Center Hagenberg
     orcid: https://orcid.org/0000-0002-0152-8611
   - given-names: Clemens
     family-names: Bauer

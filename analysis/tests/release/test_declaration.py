@@ -62,6 +62,16 @@ def test_version_doi_must_not_reuse_an_earlier_version():
         declaration.parse(document)
 
 
+def test_every_creator_needs_an_affiliation():
+    document = _document()
+    creators = document["creator"]
+    assert isinstance(creators, list)
+    creators[0]["affiliations"] = []
+
+    with pytest.raises(declaration.DeclarationError, match="needs an affiliation"):
+        declaration.parse(document)
+
+
 def test_production_requires_a_reserved_version_doi():
     document = _document()
     release = document["release"]
