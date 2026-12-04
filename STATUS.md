@@ -1,6 +1,6 @@
 # Artifact status
 
-We apply for the ACM badges Artifacts Available, Artifacts Evaluated Functional, and Artifacts Evaluated Reusable.
+The artifact is prepared for the ACM badges Artifacts Available, Artifacts Evaluated Functional, and Artifacts Evaluated Reusable.
 
 ## Available
 
