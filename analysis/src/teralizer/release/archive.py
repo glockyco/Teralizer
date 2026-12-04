@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
 import shutil
 import stat
 import subprocess
@@ -160,8 +161,14 @@ def _read_chunks(source: Path) -> Iterable[bytes]:
             yield chunk
 
 
-def _listed(name: str) -> bytes:
-    return bytes(b"?"[0] if 0x7F <= byte <= 0x9F else byte for byte in name.encode())
+# Info-ZIP prints the bytes of a name outside printable ASCII raw or as "?", one per
+# byte or per character, depending on its build, the locale and the environment.
+_RENDERED = re.compile(rb"[^\x20-\x3e\x40-\x7e]+")
+
+
+def _skeleton(name: bytes) -> bytes:
+    """A member name with each run of such bytes, and of "?", reduced to one "?"."""
+    return _RENDERED.sub(b"?", name)
 
 
 def verify(path: Path, root: str, expected: Iterable[Member]) -> list[str]:
@@ -170,8 +177,7 @@ def verify(path: Path, root: str, expected: Iterable[Member]) -> list[str]:
     if unzip is None:
         raise ArchiveError("Info-ZIP unzip is required to verify archives")
     problems: list[str] = []
-    # Under the C locale Info-ZIP lists every non-ASCII byte as "?", so the
-    # listing would not depend on the archive alone.
+    # Without a UTF-8 locale some builds escape non-ASCII characters as "#Uxxxx".
     env = {**os.environ, "LC_ALL": "C.UTF-8"}
     tested = subprocess.run(
         [unzip, "-tqq", str(path)],
@@ -187,14 +193,24 @@ def verify(path: Path, root: str, expected: Iterable[Member]) -> list[str]:
     ).stdout.split(b"\n")[:-1]
 
     planned = {member.name: member for member in expected}
-    # Some Info-ZIP builds print the bytes 0x7F to 0x9F of a name as "?", which
-    # also hits UTF-8 continuation bytes. A listed name matches its member in
-    # either form.
-    by_listing = {_listed(name): name for name in planned}
-    by_listing |= {name.encode(): name for name in planned}
+    # A name listed verbatim identifies its member. Any other name stands for a member
+    # with the same skeleton, so the listing still proves the number of members and
+    # the stable part of every name. The pass below compares exact names and contents.
+    exact = {name.encode(): name for name in planned}
+    names: list[str | None] = [exact.get(raw) for raw in listing]
+    verbatim = {name for name in names if name is not None}
+    by_skeleton: dict[bytes, list[str]] = {}
+    for name in sorted(set(planned) - verbatim, reverse=True):
+        by_skeleton.setdefault(_skeleton(name.encode()), []).append(name)
     seen: set[str] = set()
-    for raw in listing:
-        name = by_listing.get(raw, raw.decode("utf-8", "surrogateescape"))
+    for raw, exact_name in zip(listing, names, strict=True):
+        candidates = by_skeleton.get(_skeleton(raw), [])
+        if exact_name is not None:
+            name = exact_name
+        elif candidates:
+            name = candidates.pop()
+        else:
+            name = raw.decode("utf-8", "surrogateescape")
         if name in seen:
             problems.append(f"{path.name}: duplicate member {name}")
         seen.add(name)
@@ -208,6 +224,9 @@ def verify(path: Path, root: str, expected: Iterable[Member]) -> list[str]:
         problems.append(f"{path.name}: missing member {name}")
 
     with zipfile.ZipFile(path) as archive:
+        # A member the listing accepted by its skeleton must still exist by its name.
+        for name in sorted(seen & set(planned) - set(archive.namelist())):
+            problems.append(f"{path.name}: missing member {name}")
         for info in archive.infolist():
             member = planned.get(info.filename)
             if member is None:

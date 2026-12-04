@@ -79,24 +79,34 @@ def test_duplicate_names_are_refused(tmp_path: Path):
         archive.write(tmp_path / "a.zip", entries)
 
 
-@pytest.mark.parametrize("locale", [None, "C"])
-def test_non_ascii_member_names_verify(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, locale: str | None
-):
-    # UTF-8 continuation bytes from 0x80 to 0x9F occur in many scripts, and some
-    # Info-ZIP builds list them as "?". Under the C locale, as in a
-    # non-interactive SSH session, they list every non-ASCII byte as "?".
-    if locale:
-        monkeypatch.setenv("LC_ALL", locale)
+def test_non_ascii_member_names_verify(tmp_path: Path):
+    # Info-ZIP lists some bytes of a non-ASCII name as "?". Which ones depends on its
+    # build and environment: Apple's lists 0xAD, the last byte of the first name here.
     entries = [
+        archive.Entry(f"{_ROOT}/p/ロゴ.JPG", content=b"w"),
         archive.Entry(f"{_ROOT}/p/日本.txt", content=b"x"),
-        archive.Entry(f"{_ROOT}/p/Ä£°åÓï.txt", content=b"y"),
+        archive.Entry(f"{_ROOT}/p/中文.txt", content=b"y"),
+        archive.Entry(f"{_ROOT}/p/Ä£°åÓï.txt", content=b"z"),
     ]
     members = archive.write(tmp_path / "a.zip", entries)
 
     assert archive.verify(tmp_path / "a.zip", _ROOT, members) == []
     (problem,) = archive.verify(tmp_path / "a.zip", _ROOT, members[1:])
     assert problem.startswith(f"a.zip: unexpected member {_ROOT}/p/")
+
+
+def test_a_member_under_another_non_ascii_name_is_missing(tmp_path: Path):
+    # Both names list alike where Info-ZIP renders their bytes as "?".
+    planned = archive.write(
+        tmp_path / "plan.zip", [archive.Entry(f"{_ROOT}/p/日本.txt", content=b"x")]
+    )
+    archive.write(
+        tmp_path / "a.zip", [archive.Entry(f"{_ROOT}/p/中文.txt", content=b"x")]
+    )
+
+    problems = archive.verify(tmp_path / "a.zip", _ROOT, planned)
+
+    assert f"a.zip: missing member {_ROOT}/p/日本.txt" in problems
 
 
 @requires_symlinks
