@@ -137,17 +137,22 @@ Before publication, the final release archives SHALL be extracted with standard 
 
 ### Requirement: Reuse paths are documented
 
-The artifact SHALL document how to query the published data, what each table, report view and result column means, and how to run Teralizer on a new project in scratch state.
+The artifact SHALL document how to query the published data, what one row of each table is, where the data differs from what a column name suggests, which unit the times and ratios of the result CSV files have, and how to run Teralizer on a new project in scratch state.
 
 #### Scenario: A researcher runs Teralizer on a new Java project
 
 - **WHEN** they follow the documentation with a supported project shape
 - **THEN** the run uses its own scratch state and leaves the published corpora unchanged
 
-#### Scenario: A user inspects a result column
+#### Scenario: A user queries a table
 
-- **WHEN** they consult the packaged data dictionary
-- **THEN** they can determine the column's meaning, unit and null semantics without reading implementation code
+- **WHEN** they consult the packaged data guide
+- **THEN** they find what one row of the table is, which corpora have it, and any column whose content differs from what its name suggests
+
+#### Scenario: A user reads a ratio or a time in a result CSV
+
+- **WHEN** they consult the packaged data guide
+- **THEN** they can tell whether it is a percentage or a fraction, and seconds or milliseconds
 
 ### Requirement: Untrusted project builds execute within a disposable boundary
 

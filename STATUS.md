@@ -15,7 +15,7 @@ The release is archived on Zenodo under the DOI [10.5281/zenodo.17950380](https:
 
 ## Reusable
 
-- [replication/DATA-DICTIONARY.md](replication/DATA-DICTIONARY.md) describes every table, the views the reports read, and every result CSV file.
+- [replication/DATA-GUIDE.md](replication/DATA-GUIDE.md) says what one row of each table is, where the data differs from what a column name suggests, and which units the result CSV files use.
 - `scripts/try-example.sh` runs Teralizer on an example project or on a Maven or Gradle project of your own, in its own database.
 - Every service runs in a container with pinned images, so the results do not depend on host Java or Python installations.
 - Source code is MIT licensed, data and documentation CC BY 4.0. The analyzed projects keep their own licenses.

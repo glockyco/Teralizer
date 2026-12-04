@@ -58,7 +58,7 @@ With all four `corpus-*` archives extracted, rebuild every report and compare ev
 
 `./artifact reproduce-results rq0` does the same for RQ0 alone. The reports land in `output/reports/`, one per research question, and `output/evidence.json` holds the comparison result. [replication/RQ0.md](replication/RQ0.md) describes the evidence behind the JARVIS comparison. After setup, neither command needs the network, and a later command reuses the corpora already restored.
 
-To browse the databases, start Adminer and open <http://localhost:18080>. The connection details are in [replication/docker-compose.yml](replication/docker-compose.yml). [replication/DATA-DICTIONARY.md](replication/DATA-DICTIONARY.md) describes every table, the views that the reports read, and every result CSV file.
+To browse the databases, start Adminer and open <http://localhost:18080>. The connection details are in [replication/docker-compose.yml](replication/docker-compose.yml). [replication/DATA-GUIDE.md](replication/DATA-GUIDE.md) says what one row of each table is, where the data differs from what a column name suggests, and which units the result CSV files use.
 
 ```sh
 docker compose -f replication/docker-compose.yml up -d adminer

@@ -83,7 +83,7 @@ Release closure is computed from declarations, not from the files currently visi
 | JARVIS backing evidence | Every source value log declared by the validated compact-facts manifest and bound by its counts and aggregate checksums; raw CUT-PVC captures bound to `cut_values.tsv`; scorecard and census status/provenance ledgers | JARVIS evidence extractors, capture plan, run ledgers, manifests, and checksums | `core` |
 | Project inputs | Redistributable source snapshots, exact revisions, configs, patches, licenses, and retrieval records for controlled, real-world, and JARVIS collection workflows, including the two scorecard and twelve census fixture roots | Corpus/config declarations plus the third-party rights ledger | Workflow-specific project components |
 | Runtime | Digest-pinned analysis, PostgreSQL, and collection image references; Dockerfiles; Compose declarations; lock files; architecture and network facts | Release declaration and container build records | `core` |
-| Public contract | Release and component manifests, checksums, release summary, requirements, citation, accepted-paper link, licenses, third-party records, data dictionary, and limitations | Release declaration and measured release facts | Standalone release files and every independently downloadable component as applicable |
+| Public contract | Release and component manifests, checksums, requirements, citation, accepted-paper link, licenses, third-party records, data guide, and limitations | Release declaration and measured release facts | Standalone release files and every independently downloadable component as applicable |
 
 The three RepoReapers reconstruction documents are compact report inputs and belong in `core`. Their source inventory describes collected evidence used to audit the claims; it is not permission to omit those sources silently or to copy author-machine paths into the release. The release ledger resolves each source identity to bytes already owned by a corpus or project component, a separate core evidence payload, or an explicit non-payload disposition with the resulting claim-verification boundary. Report reproduction consumes the normalized audit and does not rerun reconstruction or project analysis.
 
@@ -105,7 +105,7 @@ The initial component graph is manifest-declared and aligned with independently 
 
 | Component | Payload | Required by |
 |---|---|---|
-| `core` | Complete Teralizer source and runtime inputs, reviewer controller, configuration, locks, schemas, documentation, embedded provenance, registered reference results, compact report inputs, selected JARVIS backing evidence, and data dictionary | Reference inspection and all executable reviewer workflows |
+| `core` | Complete Teralizer source and runtime inputs, reviewer controller, configuration, locks, schemas, documentation, embedded provenance, registered reference results, compact report inputs, selected JARVIS backing evidence, and data guide | Reference inspection and all executable reviewer workflows |
 | `corpus-controlled` | Verified `controlled` corpus package | Workflows that read the controlled corpus |
 | `corpus-real-world` | Verified `real-world` corpus package | Workflows that read the real-world corpus |
 | `corpus-jarvis-scenarios` | Verified `jarvis-scenarios` corpus package | JARVIS census report workflows |
@@ -229,7 +229,7 @@ The new version DOI is reserved before the final candidate so it can be embedded
 
 ### 10. Data reuse and redistribution
 
-`replication/DATA-DICTIONARY.md` describes every table of the four corpora, every view a report reads and every result CSV, with types, nullability and the corpora that have each table and column. The published corpora do not change within a release, so it is a plain document without a generator or check.
+`replication/DATA-GUIDE.md` says what the schema does not show: which corpora have which tables and columns, the conventions that hold in all four, what one row of each table is, where the data differs from what a column name suggests, and the units of the result CSV files. It does not list columns, because the database shows them with their types and a per-column text could not be kept correct: the corpora were written by different pipeline versions, so a description derived from the current code is often wrong for the data. Two audits of per-column descriptions found defects in about a fifth of the statements. Every statement of the guide is backed by a query against the published corpora or by the code of the collecting commits. The published corpora do not change within a release, so the guide is a plain document without a generator or check.
 
 Every shipped project has a third-party record containing origin URL, commit, the license found in its sources or the statement that none was found, retained license file paths and checksums, and owning component. The release ships every analyzed project, as the first version did, so that full collection reruns exactly the measured revisions from the archive. The release verifies the declared records against the packaged bytes and does not build a license classifier. The artifact licenses never cover third-party code: each project remains under its authors' terms, and the bundled EvoSuite jar and JPF sources keep their own license files. The README states this in its license section. The study analyzes public open-source code and involves no human participants, so the release carries no ethics or data-protection statement and no per-file audit record.
 
@@ -273,7 +273,7 @@ Reduced and full collection are not final-candidate acceptance reruns. Their sta
 4. Add embedded per-source provenance and prove report generation from a Git-free fixture release.
 5. Replace shared-root archive layout with unique component wrapper roots, document standard extraction, implement strict manifest preflight, and add the thin root reviewer controller.
 6. Freeze the reviewer containers and move the primary analysis path off host `uv`. Verify smoke and results workflows on clean Linux x86-64.
-7. Define output comparisons, the data dictionary and third-party records. Remove or correct every retired command and unsupported claim.
+7. Define output comparisons, the data guide and third-party records. Remove or correct every retired command and unsupported claim.
 8. Reserve a new Zenodo version DOI, build the complete candidate from the four-corpus package and all declared components with that DOI, run the final archives once in a clean workspace, and write the measured times and resources into `REQUIREMENTS.md`. The author reviews the claims, metadata and archive selection.
 9. Upload the release files as a new version and compare their checksums with the candidate. Download core and the smoke archives by version DOI and repeat the smoke test.
 10. If validation fails before publication, discard the candidate and leave the published versions untouched. If a defect is found after publication, preserve that immutable version and publish a corrected successor rather than replacing files.
