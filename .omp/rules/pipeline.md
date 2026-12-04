@@ -5,7 +5,6 @@ globs:
   - "src/test/java/teralizer/**/*.java"
   - "src/main/resources/reference.conf"
   - "src/main/resources/db/*.sql"
-  - "analysis/src/teralizer/stages.py"
 ---
 
 # Pipeline conventions
@@ -16,10 +15,9 @@ globs:
 - Three independently-toggled phases run in order: generation, generalization, reduction. Reduction
   is last on purpose, so a PIT/JaCoCo failure can never drop generalizations. `PipelinePlanner`
   drives the clear -> check-preconditions -> schedule -> drain loop per requested phase.
-- Stage numbering lives in three places that MUST stay in lockstep across all stages: the
-  `ProcessingStage` enum, `stage_order()` in `src/main/resources/db/create-views.sql`, and
-  `analysis/src/teralizer/stages.py`. Renumbering one without the others silently breaks
-  runtime-by-stage analysis.
+- Stage numbering lives in two places that MUST stay in lockstep across all stages: the
+  `ProcessingStage` enum and `stage_order()` in `src/main/resources/db/create-views.sql`.
+  Renumbering one without the other silently breaks runtime-by-stage analysis.
 - The accepted `reporting/exclusion-accounting` capability and
   `analysis/src/teralizer/eval/reports/rq6_causes.py` define the five exclusion mechanisms and where
   each records its decision. Adding a sixth without an explicit report bucket makes it disappear
