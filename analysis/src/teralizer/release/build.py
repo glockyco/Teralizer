@@ -5,8 +5,9 @@ written from the member plan and verified through an independent reader before
 the release files are written: `release-manifest.json` and `checksums.sha256` over
 the archives and the manifest. These are the exact upload set of the Zenodo record.
 `zenodo.json` holds the structured deposit metadata and is not uploaded. The record
-description is written on Zenodo, so changing it needs no rebuild. A failed build
-leaves only a `.partial` directory, which is never a candidate.
+description is `scripts/packaging/zenodo/description.html`, which is set on the draft,
+so changing it needs no rebuild. A failed build leaves only a `.partial` directory,
+which is never a candidate.
 """
 
 from __future__ import annotations

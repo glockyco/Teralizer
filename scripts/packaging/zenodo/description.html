@@ -1,0 +1,60 @@
+<p>This replication package supports reproduction of our research on automated test generalization, i.e., automated transformation of conventional unit tests into property-based tests. Our prototype implementation, Teralizer, uses single-path symbolic analysis to extract path conditions and symbolic outputs from tests and implementation, enabling transformation to property-based tests that validate assertions across entire input partitions rather than individual input-output pairs.</p>
+<p>arXiv preprint: <a href="https://doi.org/10.48550/arXiv.2512.14475">https://doi.org/10.48550/arXiv.2512.14475</a><br>GitHub repository: <a href="https://github.com/glockyco/Teralizer/tree/10.5281/zenodo.24429456">https://github.com/glockyco/Teralizer/tree/10.5281/zenodo.24429456</a></p>
+<h2>Package Contents</h2>
+<ul>
+<li>teralizer-replication-core (~143 MB): Code, reference results, documentation</li>
+<li>teralizer-replication-corpus-controlled (~68 MB): Database of the EqBench and Apache Commons evaluation</li>
+<li>teralizer-replication-corpus-real-world (~193 MB): Database of the RepoReapers evaluation</li>
+<li>teralizer-replication-corpus-jarvis-scenarios (~0.3 MB) and -jarvis-benchmark (~14 MB): Databases of the JARVIS comparison</li>
+<li>teralizer-replication-projects-controlled (~13 MB): EqBench and commons-utils source code</li>
+<li>teralizer-replication-projects-real-world-sample (~240 MB): 100 sampled RepoReapers projects</li>
+<li>teralizer-replication-projects-real-world-full (~2.4 GB): All 1,161 RepoReapers projects</li>
+<li>teralizer-replication-projects-jarvis-scoreboard (~3 MB) and -jarvis-census (~48 MB): JARVIS comparison fixtures</li>
+</ul>
+<p><strong>What to download</strong>:</p>
+<ul>
+<li>Verify RQ0 (quick check): core + both jarvis corpora</li>
+<li>Verify all results: core + all four corpora</li>
+<li>Verify pipeline: core + projects-controlled, projects-real-world-sample, or a jarvis projects archive</li>
+<li>Full reproduction: core + projects-controlled + projects-real-world-full + both jarvis projects archives</li>
+</ul>
+<h2>Quick Start</h2>
+<p>See REQUIREMENTS.md for system requirements and INSTALL.md for setup instructions (both are part of core).</p>
+<p><code>sha256sum --check --ignore-missing checksums.sha256</code><br><code>unzip teralizer-replication-core.zip</code><br><code>unzip teralizer-replication-corpus-jarvis-scenarios.zip</code><br><code>unzip teralizer-replication-corpus-jarvis-benchmark.zip</code><br><code>cd teralizer</code><br><code>./artifact smoke</code></p>
+<p>This starts PostgreSQL, restores the two JARVIS databases, regenerates the RQ0 report and compares it with the reference. <code>./artifact clean</code> removes the services, their data, and all outputs.</p>
+<h2>Verification Workflows</h2>
+<table>
+<tbody>
+<tr><td><strong>Workflow</strong></td><td><strong>What it does</strong></td><td><strong>Time</strong></td></tr>
+<tr><td><code>./artifact smoke</code></td><td>Regenerates RQ0 and compares it with the reference</td><td>~1 min</td></tr>
+<tr><td><code>./artifact reproduce-results</code></td><td>Regenerates all reports and compares every table, figure and macro with the reference</td><td>~20 min</td></tr>
+<tr><td><code>./artifact collect-reduced &lt;corpus&gt;</code></td><td>Reruns the pipeline on a subset: controlled, real-world, jarvis-scenarios, or jarvis-benchmark</td><td>8 min to 3.5 h</td></tr>
+</tbody>
+</table>
+<p><code>reproduce-results</code> produces outputs identical to the reference. Collection outputs differ from the published databases, because they depend on the host, on random inputs, and on dependencies of the analyzed projects.</p>
+<h2>Reports</h2>
+<p><code>./artifact reproduce-results</code> writes one report per research question to <code>output/reports/</code>, together with the LaTeX tables, figures and CSV data of the paper.</p>
+<table>
+<tbody>
+<tr><td><strong>Report</strong></td><td><strong>Paper section</strong></td></tr>
+<tr><td>dataset</td><td>Experimental Setup</td></tr>
+<tr><td>rq0</td><td>RQ0: Comparison with JARVIS</td></tr>
+<tr><td>rq1</td><td>RQ1: Mutation score improvement</td></tr>
+<tr><td>rq2</td><td>RQ2: Constraint complexity and input generation</td></tr>
+<tr><td>rq3</td><td>RQ3: Test suite size and runtime</td></tr>
+<tr><td>rq4</td><td>RQ4: Efficiency compared to test generation</td></tr>
+<tr><td>rq5</td><td>RQ5: Unsuccessful generalization, controlled</td></tr>
+<tr><td>rq6</td><td>RQ6: Unsuccessful generalization, real-world</td></tr>
+</tbody>
+</table>
+<h2>Complete Reproduction</h2>
+<p><code>./artifact collect-full &lt;corpus&gt;</code> reruns all configurations. The real-world corpus takes about 26 hours. The controlled corpus takes 10 to 37 hours per configuration, because it first generates tests with EvoSuite. Results may differ due to machine-dependent resource limits, removed dependency artifacts, and unpinned dependency versions of the evaluated projects.</p>
+<h2>License</h2>
+<table>
+<tbody>
+<tr><td><strong>Component</strong></td><td><strong>License</strong></td></tr>
+<tr><td>Source code (Java, Python, scripts)</td><td>MIT</td></tr>
+<tr><td>Data, documentation</td><td>CC BY 4.0</td></tr>
+</tbody>
+</table>
+<p>Analyzed projects retain their original licenses.</p>
