@@ -58,7 +58,8 @@ Do not bypass hooks. If `jpf-symbc` is absent, run `git submodule update --init 
 
 ## Protect data and generated state
 
-- `projects/` contains read-only submodules. Do not modify them as Teralizer source.
+- `projects/` holds the EqBench submodule, the example projects and local clones of analyzed
+  projects. Do not modify them as Teralizer source.
 - `src/main/resources/db/corpora.toml` owns protected corpus identity. Never use a registered
   corpus for an experiment or destructive command.
 - Runner scripts own `scratch_*` databases. Create, reset, and drop them only through those runners.

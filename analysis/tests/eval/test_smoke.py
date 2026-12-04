@@ -1,8 +1,7 @@
 """Smoke: every registered report builds against its default database.
 
 Vacuous while no reports are registered; each report plan adds live coverage
-here as it registers itself. This is the report build check the retired
-validate.py eval hook used to perform, now a normal pytest.
+here as it registers itself.
 """
 
 from __future__ import annotations
