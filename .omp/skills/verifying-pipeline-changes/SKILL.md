@@ -20,6 +20,10 @@ the golden to match broken output.
 | Change affects real-world compatibility not covered by the fixtures (such as Surefire versions, report formats, large suites, or source levels) | Ask before running the sentinel subset: `REPOREAPERS_SCRATCH_DB=scratch_sentinel_verify REPOREAPERS_DATA_DIR=data/sentinel-verify REPOREAPERS_CONFIG_DIR=project-configs/sentinel scripts/run-reporeapers-rerun.sh --reset-db`. See the config headers for the expected census. Drop the scratch DB and data dir after the run. | ~10 min |
 | Corpus-level claims for the paper | Ask before running the full spike (`project-configs/fusion-spike/`) | ~1 h |
 
+A change to how the reduction phase resumes, or to how it keeps several variants apart, has its
+own check: `scripts/verify-reduction-resume.sh` runs the parse-predicate fixture on the scratch
+database `scratch_reduction_resume`.
+
 Never verify against kouchat, gedcom4j, xenqtt, uaicriteria (60s-ceiling jitter) or sparkey
 (native mmap flake): run-to-run nondeterminism, evaluation corpus only.
 
