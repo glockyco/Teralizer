@@ -321,6 +321,11 @@ disposition = "cache"
 reason = "Tool caches, virtual environments and operating-system metadata."
 
 [[ambient]]
+paths = [".idea/", "*.iml"]
+disposition = "unrelated"
+reason = "Local IntelliJ project settings, which the IDE derives from build.gradle."
+
+[[ambient]]
 paths = ["build/*/", "analysis/build/", "analysis/output/verify/", "analysis/analysis/", "tools/cut-pvc-capture/target/", "tools/cut-pvc-capture/dependency-reduced-pom.xml"]
 disposition = "build-output"
 reason = "Outputs of the Gradle build, of the capture agent's Maven build and of report runs. The release regenerates them from source and verifies the report outputs against the committed reference outputs."
