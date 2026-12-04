@@ -9,6 +9,7 @@ implementation independent of the writer, before trusting it.
 from __future__ import annotations
 
 import hashlib
+import os
 import shutil
 import stat
 import subprocess
@@ -169,13 +170,20 @@ def verify(path: Path, root: str, expected: Iterable[Member]) -> list[str]:
     if unzip is None:
         raise ArchiveError("Info-ZIP unzip is required to verify archives")
     problems: list[str] = []
+    # Under the C locale Info-ZIP lists every non-ASCII byte as "?", so the
+    # listing would not depend on the archive alone.
+    env = {**os.environ, "LC_ALL": "C.UTF-8"}
     tested = subprocess.run(
-        [unzip, "-tqq", str(path)], capture_output=True, text=True, errors="replace"
+        [unzip, "-tqq", str(path)],
+        capture_output=True,
+        text=True,
+        errors="replace",
+        env=env,
     )
     if tested.returncode != 0:
         problems.append(f"{path.name}: integrity test failed: {tested.stdout.strip()}")
     listing = subprocess.run(
-        [unzip, "-Z1", str(path)], capture_output=True, check=True
+        [unzip, "-Z1", str(path)], capture_output=True, check=True, env=env
     ).stdout.split(b"\n")[:-1]
 
     planned = {member.name: member for member in expected}

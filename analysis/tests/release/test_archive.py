@@ -79,9 +79,15 @@ def test_duplicate_names_are_refused(tmp_path: Path):
         archive.write(tmp_path / "a.zip", entries)
 
 
-def test_non_ascii_member_names_verify(tmp_path: Path):
+@pytest.mark.parametrize("locale", [None, "C"])
+def test_non_ascii_member_names_verify(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, locale: str | None
+):
     # UTF-8 continuation bytes from 0x80 to 0x9F occur in many scripts, and some
-    # Info-ZIP builds list them as "?".
+    # Info-ZIP builds list them as "?". Under the C locale, as in a
+    # non-interactive SSH session, they list every non-ASCII byte as "?".
+    if locale:
+        monkeypatch.setenv("LC_ALL", locale)
     entries = [
         archive.Entry(f"{_ROOT}/p/日本.txt", content=b"x"),
         archive.Entry(f"{_ROOT}/p/Ä£°åÓï.txt", content=b"y"),
