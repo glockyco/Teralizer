@@ -9,9 +9,7 @@ difference.
 
 ### Requirement: Provenance names the commit of the code that produced the artifact
 
-An artifact's recorded commit SHALL be the last commit that changed the source file defining the
-function which produced it. It SHALL NOT be the current checkout position, because that position is
-unrelated to when the producing code last changed.
+An artifact's recorded commit SHALL be the last commit that changed the source file defining the function which produced it. It SHALL NOT be the current checkout position, because that position is unrelated to when the producing code last changed.
 
 A recorded source reference SHALL resolve to the producing lines as they stood in the recorded commit.
 
@@ -88,7 +86,6 @@ Generated report provenance SHALL identify every corpus and repository file decl
 - **THEN** provenance records both roles and both semantic corpus ids
 - **AND** neither identity is reconstructed from a value asserted by the report builder
 
-
 ### Requirement: Declared input records preserve their evidence identity
 
 A corpus input record SHALL include its semantic corpus id and the verified registry state used by the run. A present file input SHALL include its repository-relative location and stable content identity. An absent optional input SHALL be recorded as absent. A normalized external-evidence file SHALL also carry its validated upstream identities and reconciliation totals in its own versioned content.
@@ -146,3 +143,27 @@ Publishing SHALL be refused when a present declared repository input has uncommi
 - **WHEN** a declared input is dirty and the documented override is active
 - **THEN** local rendering may continue
 - **AND** the manifest records that input as dirty
+
+### Requirement: Packaged report attribution uses verified embedded source revisions
+
+A verified replication release without Git metadata SHALL embed per-source revisions preserving producing-code attribution. Report generation SHALL resolve source revisions from embedded release provenance. It SHALL NOT invent a checkout position, mark every source uncertain, or require the replicator to obtain repository history.
+
+#### Scenario: A packaged release has no Git directory
+
+- **WHEN** a replicator regenerates reports from a verified release whose embedded provenance covers every producing source
+- **THEN** each artifact records the same per-source revision as generation from the corresponding source checkout
+- **AND** no Git repository is required
+
+### Requirement: Packaged source attribution requires complete matching provenance
+
+Report generation from a verified replication release SHALL fail when embedded provenance is absent, does not cover a producing source, or does not match the packaged source bytes.
+
+#### Scenario: Packaged source differs from embedded provenance
+
+- **WHEN** a producing source file's checksum disagrees with the embedded release provenance
+- **THEN** report generation fails naming that source before attributing or publishing an artifact
+
+#### Scenario: Embedded provenance is incomplete
+
+- **WHEN** a packaged report uses a producing source absent from the embedded provenance
+- **THEN** report generation fails naming the absent source and provenance record
